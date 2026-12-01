@@ -31,7 +31,7 @@
     <header class="page-header">
       <span class="app-badge" id="app-badge" style="display: none;"></span>
       <h1 id="page-title">Privacy Policy</h1>
-      <p class="last-updated">Last updated: October 23, 2026</p>
+      <p class="last-updated">Last updated: December 2, 2026</p>
     </header>
 
     <main>
@@ -85,7 +85,7 @@
           <li>The app sends only what the feature needs, and never your name, contacts, location or any identifier for you or your device.</li>
           <li>Like any connection on the internet, the server that answers sees your device's public IP address while it responds.</li>
         </ul>
-        <p>Some of these features use small servers we run on <strong>Cloudflare Workers</strong>. For example, a server may tell an app which public IP address, internet provider and approximate location your connection appears to come from, so the app can show you where your traffic leaves the network. Another gets public data and passes the same copy to every user: for FireWatch AU, the official warnings, fire danger, road closures, weather and other map information the app shows, asked of each publisher once for everyone. FireWatch AU sends it no identifier, and never your location or saved places. It asks for the weather at fixed points across Australia and at fires and heat detections, for map data around fires and for the part of the map on screen, for what a burnt area map shows where you tap, and, while rain radar is on or the weather heatmaps show rain, for the images of the radars that cover the map on screen. Our servers:</p>
+        <p>Some of these features use small servers we run on <strong>Cloudflare Workers</strong>. For example, a server may tell an app which public IP address, internet provider and approximate location your connection appears to come from, so the app can show you where your traffic leaves the network. Another gets public data and passes the same copy to every user: for FireWatch AU, the official warnings, fire danger, road closures, weather and other map information the app shows, asked of each publisher once for everyone. FireWatch AU sends it nothing that identifies you, and never your location or saved places. It asks for the weather at fixed points across Australia and at fires and heat detections, for map data around fires and for the part of the map on screen, for what a burnt area map shows where you tap, and, while rain radar is on or the weather heatmaps show rain, for the images of the radars that cover the map on screen. Our servers:</p>
         <ul>
           <li>Don't store or log your IP address, and keep no record of who asked for what</li>
           <li>Where a server limits floods of requests, it only ever sees a scrambled one-way code made from your IP address, never the address itself. The flood limit forgets it within a minute. FireWatch AU's map limit (for fire history, vegetation and burnt area maps) keeps it only in memory, never written anywhere, with a count for the hour, and clears both no later than the next time it fetches new map data after the hour ends, or when that part of the server stops. Its weather limit keeps it with a count until midnight UTC, then deletes both</li>
@@ -93,6 +93,12 @@
           <li>Keep the public data and weather they fetch (FireWatch AU's also in a data library for research), but nothing about who asked for it</li>
           <li>Are hosted by Cloudflare, which processes the traffic under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's Privacy Policy</a></li>
         </ul>
+        <p>So that only genuine copies of FireWatch AU and FloodWatch AU can use our server, each copy proves it is one:</p>
+        <ul>
+          <li><strong>On iPhone and iPad, with Apple's App Attest.</strong> The first time the app needs the server, it makes a key in your device's secure hardware and asks Apple to vouch that the key belongs to a genuine copy of the app, and our server checks Apple's answer. After that, while you use the app, it signs a challenge from our server with that key about once an hour. The key is made for that copy of the app alone, isn't linked to you or your Apple Account, and is deleted with the app. <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's Privacy Policy</a> covers App Attest.</li>
+          <li><strong>On Android, with Google Play Integrity.</strong> While you use the app, about every six hours it asks our server for a challenge, and Google Play on your device makes a signed statement for that challenge about the app and the device, which our server sends to Google to check. Google's answer says only whether the app is a genuine copy installed from Google Play and whether the device passes Google's integrity checks: it doesn't identify you, your Google Account or your device to us. The <a href="https://play.google.com/about/play-terms/" target="_blank" rel="noopener">Google Play Terms of Service</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a> cover how Google handles Play Integrity.</li>
+        </ul>
+        <p>Our server then gives the app a pass that goes with its requests until it expires (an hour on iPhone and iPad, six hours on Android). A pass names only the app and when it expires. The server checks each one and keeps nothing.</p>
       </section>
 
       <section class="section">
