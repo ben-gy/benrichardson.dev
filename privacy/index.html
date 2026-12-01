@@ -9,6 +9,16 @@
   <link rel="stylesheet" href="../legal.css">
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ba2bab2193ba42c1bea3d6714fcd0e28"}'></script>
   <script>
+    // FireWatch AU and FloodWatch AU have their own privacy policies on meteowatch.org; their older builds and listings
+    // link here, so they are sent there, to the iPhone or Android version.
+    (function() {
+      var ids = { 'FireWatch AU': 'firewatch', 'FloodWatch AU': 'floodwatch' };
+      var id = ids[new URLSearchParams(window.location.search).get('app')];
+      if (id) {
+        window.location.replace('https://meteowatch.org/privacy/' + id + '/' + (/Android/i.test(navigator.userAgent) ? 'android' : 'ios'));
+      }
+    })();
+
     document.addEventListener('DOMContentLoaded', function() {
       const params = new URLSearchParams(window.location.search);
       const appName = params.get('app');
@@ -38,6 +48,8 @@
     <main>
       <section class="section">
         <p class="intro">This Privacy Policy explains how <span class="app-name">this application</span> handles your information. It covers all of Ben Richardson's apps, so some sections only apply to apps with that feature. The short version: <strong>no accounts, no ads, no tracking, and your data stays on your device</strong>.</p>
+
+        <p>FireWatch AU and FloodWatch AU have their own privacy policies, at <a href="https://meteowatch.org/privacy">meteowatch.org/privacy</a>.</p>
 
         <div class="highlight-box">
           <p><strong>Privacy at a Glance:</strong> <span class="app-name">This app</span> does not collect, sell or share your personal data. What you create in it is stored on your device. Where a feature needs the internet, it sends only what that feature needs, and nothing is kept about you.</p>
@@ -86,20 +98,13 @@
           <li>The app sends only what the feature needs, and never your name, contacts, location or any identifier for you or your device.</li>
           <li>Like any connection on the internet, the server that answers sees your device's public IP address while it responds.</li>
         </ul>
-        <p>Some of these features use small servers we run on <strong>Cloudflare Workers</strong>. For example, a server may tell an app which public IP address, internet provider and approximate location your connection appears to come from, so the app can show you where your traffic leaves the network. Another gets public data, such as official warnings, weather, river heights and road closures, asked of each publisher once for everyone, and passes the same copy to every user. An app sends it nothing that identifies you, and never your location or saved places. Most of what an app asks it for is the same for everyone. The rest depends only on what you look at (the part of the map on screen, a point you tap on the map, or a record you open, such as a fire or a river gauge) or covers a whole state, such as the states on screen or the states your saved places are in. Our servers:</p>
+        <p>Some of these features use small servers we run on <strong>Cloudflare Workers</strong>. For example, a server may tell an app which public IP address, internet provider and approximate location your connection appears to come from, so the app can show you where your traffic leaves the network. Our servers:</p>
         <ul>
           <li>Don't store or log your IP address, and keep no record of who asked for what</li>
-          <li>Where a server limits floods of requests, it only ever sees a scrambled one-way code made from your IP address, never the address itself. The flood limit forgets it within a minute. Limits on map and weather data keep it with a count of that hour's or that day's requests (UTC), the map limit only in memory and never written anywhere, then delete both after the hour or day ends</li>
+          <li>Where a server limits floods of requests, it only ever sees a scrambled one-way code made from your IP address, never the address itself, and forgets it within a minute</li>
           <li>Send the answer only to your device</li>
-          <li>Keep the public data and weather they fetch (some of it also in a data library for research), but nothing about who asked for it</li>
           <li>Are hosted by Cloudflare, which processes the traffic under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's Privacy Policy</a></li>
         </ul>
-        <p>So that only genuine copies of an app can use our public data server, each copy proves it is one:</p>
-        <ul>
-          <li><strong>On iPhone and iPad, with Apple's App Attest.</strong> The first time the app needs the server, it makes a key in your device's secure hardware and asks Apple to vouch that the key belongs to a genuine copy of the app, and our server checks Apple's answer. After that, while you use the app, it signs a challenge from our server with that key about once an hour. The key is made for that copy of the app alone, isn't linked to you or your Apple Account, and is deleted with the app. <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's Privacy Policy</a> covers App Attest.</li>
-          <li><strong>On Android, with Google Play Integrity.</strong> While you use the app, about every six hours it asks our server for a challenge, and Google Play on your device makes a signed statement for that challenge about the app and the device, which our server sends to Google to check. Google's answer says only whether the app is a genuine copy installed from Google Play and whether the device passes Google's integrity checks: it doesn't identify you, your Google Account or your device to us. The <a href="https://play.google.com/about/play-terms/" target="_blank" rel="noopener">Google Play Terms of Service</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a> cover how Google handles Play Integrity.</li>
-        </ul>
-        <p>Our server then gives the app a pass that goes with its requests until it expires (an hour on iPhone and iPad, six hours on Android). A pass names only the app and when it expires. The server checks each one and keeps nothing.</p>
       </section>
 
       <section class="section">
@@ -110,8 +115,7 @@
           <li>No advertisements</li>
           <li>No tracking across apps or websites</li>
         </ul>
-        <p>Some features contact public services directly to do their job, such as well-known websites, public DNS resolvers, IP lookup services, or the emergency services, weather services and map providers that publish the information an app shows. These services see your IP address and the request, and handle it under their own privacy policies: for a map, which area is being downloaded (a map may open where you are, and an offline map you save covers the area around the place you chose), and for a camera, which camera you open. The app does not send them anything that identifies you, and never sends them your location or saved places.</p>
-        <p>Where an app lets you search for a place, what you type goes to your device's own place search to find matches: Apple's map search on iPhone and iPad, and on Android your phone's geocoding service (Google's, on most phones). A place's preview map comes from Apple Maps on iPhone and iPad, and from the app's own map provider on Android.</p>
+        <p>Some features contact public services directly to do their job, such as well-known websites, public DNS resolvers or IP lookup services. These services see your IP address and the request, and handle it under their own privacy policies. The app does not send them anything that identifies you.</p>
         <p>Storeboard connects to Apple and Google with the App Store Connect and Google Play keys you add. The keys stay in your iPhone's keychain, set so they aren't synced to iCloud or included in backups, and are only ever sent to Apple and Google to sign requests for your own sales, download and review reports. Those reports are stored on your device. To show money in one currency, Storeboard fetches daily exchange rates from Frankfurter and, if that's unavailable, ExchangeRate-API, sending only currency codes and dates.</p>
         <p>Where an app lets you choose an encrypted DNS provider (such as Cloudflare, Quad9, AdGuard, Mullvad or NextDNS), your device sends its DNS lookups directly to the provider you choose, under that provider's privacy policy. We never see your lookups.</p>
         <p>Apple's standard frameworks and services are subject to <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's Privacy Policy</a>. On Android, Google Play and Android's system services are subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.</p>
@@ -121,7 +125,7 @@
         <h2>Permissions</h2>
         <p>Apps only ask for permissions a feature needs, and you can change them at any time in your device's settings:</p>
         <ul>
-          <li><strong>Location:</strong> iOS and Android require location permission to read the name of the Wi-Fi network you're connected to (and Android to list the Wi-Fi networks nearby), and some apps use your location to show what's near you, such as warnings and how far away they are. Either way your location is used on your device only: it is never stored on our servers or sent to anyone.</li>
+          <li><strong>Location:</strong> iOS and Android require location permission to read the name of the Wi-Fi network you're connected to (and Android to list the Wi-Fi networks nearby), and some apps use your location to show what's near you. Either way your location is used on your device only: it is never stored on our servers or sent to anyone.</li>
           <li><strong>Local Network:</strong> used to find devices and services on your network, for example to check it for security problems. Nothing found is sent off your device.</li>
           <li><strong>Notifications:</strong> created on your device, for example to tell you the result of a check.</li>
           <li><strong>Accessibility (Android):</strong> Unplug for Android uses Android's Accessibility service only to know which app is open, so it can show its reminder screen in front of an app you've unplugged while one of your blocks is on. It doesn't read what's on your screen or what you type, keeps no record of the apps you open, and sends nothing off your device.</li>
