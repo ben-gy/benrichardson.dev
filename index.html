@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Ben Richardson - Indie hacker, aerospace engineer, full-stack founder based in Melbourne, Australia">
+    <meta name="description" content="Ben Richardson is an indie hacker and aerospace engineer in Melbourne, Australia, who makes FireWatch AU, WiFiGuard, Unplug, Calendar Health and other apps.">
     <title>Ben Richardson</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="app.css">
@@ -46,6 +46,10 @@
             <img src="icon/Floppy.png" alt="Floppy">
             <span>Apple OS 2</span>
         </div>
+        <div class="desktop-icon" id="apps-icon" style="right: 10px; top: 90px;" ondblclick="window.location.href='/apps/'">
+            <img src="icon/Apps.png" alt="Apps">
+            <span>Apps</span>
+        </div>
         <div class="desktop-icon" id="email-icon" style="left: 10px; top: 10px;" ondblclick="toggleEmail()">
             <img src="icon/Mail.png" alt="Email">
             <span>Email</span>
@@ -54,11 +58,11 @@
             <img src="icon/Safari.png" alt="Internet">
             <span>Internet</span>
         </div>
-        <div class="desktop-icon" id="tools-icon" style="left: 10px; top: 170px;" ondblclick="window.open('https://hub.benrichardson.dev/?type=tool', '_blank')">
+        <div class="desktop-icon" id="tools-icon" style="left: 10px; top: 170px;" ondblclick="window.open('https://lab.benrichardson.dev/?type=tool', '_blank')">
             <img src="icon/Tools.png" alt="Tools">
             <span>Tools</span>
         </div>
-        <div class="desktop-icon" id="sites-icon" style="left: 10px; top: 250px;" ondblclick="window.open('https://hub.benrichardson.dev/?type=web', '_blank')">
+        <div class="desktop-icon" id="sites-icon" style="left: 10px; top: 250px;" ondblclick="window.open('https://lab.benrichardson.dev/?type=web', '_blank')">
             <img src="icon/Sites.png" alt="Sites">
             <span>Sites</span>
         </div>
@@ -168,10 +172,14 @@
                 </li>
                 <li class="divider"></li>
                 <li role="menu-item">
-                    <a href="https://hub.benrichardson.dev/?type=tool" target="_blank">Tools</a>
+                    <a href="/apps/">Apps</a>
+                </li>
+                <li class="divider"></li>
+                <li role="menu-item">
+                    <a href="https://lab.benrichardson.dev/?type=tool" target="_blank">Tools</a>
                 </li>
                 <li role="menu-item">
-                    <a href="https://hub.benrichardson.dev/?type=web" target="_blank">Sites</a>
+                    <a href="https://lab.benrichardson.dev/?type=web" target="_blank">Sites</a>
                 </li>
             </ul>
         </li>
@@ -280,7 +288,19 @@
             <p><strong>Indie hacker, aerospace engineer, full-stack founder</strong></p>
             <p>Based in Melbourne, Australia</p>
             <p><a href="mailto:hi@benrichardson.dev">hi@benrichardson.dev</a></p>
+            <section class="home-apps" aria-labelledby="home-apps-heading">
+                <p id="home-apps-heading"><strong>My apps</strong></p>
+                <ul>
+                    <li><a href="/apps/firewatch/">FireWatch AU</a><span class="home-app-note">: bushfire warnings from every state and territory on one map</span></li>
+                    <li><a href="/apps/wifiguard/">WiFiGuard</a><span class="home-app-note">: checks public Wi-Fi for fake hotspots and tampered DNS</span></li>
+                    <li><a href="/apps/unplug/">Unplug</a><span class="home-app-note">: switches off work apps after hours</span></li>
+                    <li><a href="/apps/calendarhealth/">Calendar Health</a><span class="home-app-note">: scores your calendar and flags meeting overload</span></li>
+                    <li><a href="/apps/eventsmelbourne/">Events Melbourne</a> and <a href="/apps/eventscanberra/">Events Canberra</a><span class="home-app-note">: what's on in each city</span></li>
+                    <li><a href="/apps/captiveportal/">Captive Portal</a><span class="home-app-note">: opens Wi-Fi login pages on a Mac</span></li>
+                </ul>
+            </section>
             <section class="field-row" style="justify-content: flex-start; padding-top: 1rem;">
+                <a href="/apps/"><button class="btn">Apps</button></a>
                 <a href="https://github.com/ben-gy" target="_blank"><button class="btn">GitHub</button></a>
                 <a href="https://www.linkedin.com/in/benrichardsonco/" target="_blank"><button class="btn">LinkedIn</button></a>
             </section>

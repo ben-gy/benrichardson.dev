@@ -7,10 +7,16 @@
   <meta name="description" content="Get help and support for iOS applications by Ben Richardson.">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../legal.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ba2bab2193ba42c1bea3d6714fcd0e28"}'></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const params = new URLSearchParams(window.location.search);
-      const appName = params.get('app');
+      let appName = params.get('app');
+      // Captive Portal's App Store listing links here as ?app=CaptivePortal.
+      const DISPLAY_NAMES = { 'CaptivePortal': 'Captive Portal' };
+      if (appName && DISPLAY_NAMES[appName]) {
+        appName = DISPLAY_NAMES[appName];
+      }
 
       if (appName) {
         document.title = appName + ' - Support';
@@ -35,6 +41,27 @@
       document.querySelectorAll('[data-only-for]').forEach(function(el) {
         el.style.display = lists(el, 'data-only-for') ? '' : 'none';
       });
+
+      // "Enjoying the app?" links to the app's App Store review page. Without ?app= it links to the
+      // developer page; an app that isn't on the App Store yet gets no rating line.
+      const APP_STORE_IDS = {
+        'WiFiGuard': '6756843420',
+        'Captive Portal': '6756861502',
+        'Calendar Health': '6757070039',
+        'Unplug': '6757087371',
+        'FireWatch AU': '6820810099',
+        'Events Canberra': '6756598656',
+        'Events Melbourne': '6820809799'
+      };
+      const MAC_APPS = ['Captive Portal'];
+      if (appName && APP_STORE_IDS[appName]) {
+        // macappstore:// opens the Mac App Store straight away, but only a Mac can follow it.
+        const onMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+        const scheme = MAC_APPS.indexOf(appName) !== -1 && onMac ? 'macappstore://' : 'https://';
+        document.getElementById('rate-link').href = scheme + 'apps.apple.com/app/id' + APP_STORE_IDS[appName] + '?action=write-review';
+      } else if (appName) {
+        document.getElementById('rate').style.display = 'none';
+      }
     });
   </script>
 </head>
@@ -66,7 +93,7 @@
           <p>No. FireWatch AU is unofficial and not affiliated with any agency. Information may be delayed or incomplete. Always follow the directions of your emergency services, and in an emergency call Triple Zero (000).</p>
         </div>
 
-        <div class="faq-item" data-hide-for="FireWatch AU|Storeboard">
+        <div class="faq-item" data-hide-for="FireWatch AU|Storeboard|WiFiGuard|Captive Portal|Calendar Health|Unplug">
           <h3>How does the app use AI?</h3>
           <p><span class="app-name">The app</span> uses Apple Intelligence, which runs entirely on your device. All AI processing happens locally on your iPhone or iPad, so your data never leaves your device.</p>
         </div>
@@ -81,9 +108,24 @@
           <p>Yes. FireWatch AU has no accounts, analytics, ads or tracking. Your location and saved places stay on your device. The app asks our server for public information such as warnings, fire danger and weather, and sends it nothing about you. The <a href="../privacy/?app=FireWatch%20AU">privacy policy</a> has the details.</p>
         </div>
 
-        <div class="faq-item" data-hide-for="FireWatch AU|Storeboard">
+        <div class="faq-item" data-hide-for="FireWatch AU|Storeboard|WiFiGuard|Captive Portal|Events Canberra|Events Melbourne">
           <h3>Does it need internet?</h3>
           <p>No. <span class="app-name">The app</span> works completely offline since all processing happens on your device.</p>
+        </div>
+
+        <div class="faq-item" data-only-for="WiFiGuard" style="display: none;">
+          <h3>Does it need internet?</h3>
+          <p>Yes. WiFiGuard tests the network you're connected to, so a scan contacts well-known websites, public DNS resolvers and WiFiGuard's own server. The results are stored only on your device.</p>
+        </div>
+
+        <div class="faq-item" data-only-for="Captive Portal" style="display: none;">
+          <h3>Does it need internet?</h3>
+          <p>It needs a Wi-Fi connection. Captive Portal asks Apple's captive.apple.com whether the network wants you to sign in, then opens macOS's own login window.</p>
+        </div>
+
+        <div class="faq-item" data-only-for="Events Canberra|Events Melbourne" style="display: none;">
+          <h3>Does it need internet?</h3>
+          <p>Yes, to download the latest events. Your liked events and settings are stored on your device.</p>
         </div>
 
         <div class="faq-item" data-only-for="FireWatch AU" style="display: none;">
@@ -123,7 +165,7 @@
 
         <div class="faq-item">
           <h3>Found a bug?</h3>
-          <p>Please email <a href="mailto:support@benrichardson.dev">support@benrichardson.dev</a> with a description of what happened. If you can include your device model, iOS version, and steps to reproduce it, that helps a lot.</p>
+          <p>Please email <a href="mailto:support@benrichardson.dev">support@benrichardson.dev</a> with a description of what happened. If you can include your device model, its iOS or macOS version, and steps to reproduce it, that helps a lot.</p>
         </div>
 
         <div class="faq-item">
@@ -136,9 +178,14 @@
           <p>Just uninstall <span class="app-name">the app</span>. Since everything is stored locally on your device, deleting the app removes all data.</p>
         </div>
 
-        <div class="faq-item">
+        <div class="faq-item" data-hide-for="Captive Portal">
           <h3>Which devices work?</h3>
           <p><span class="app-name">The app</span> runs on iPhone and iPad. Check the App Store listing for specific requirements.</p>
+        </div>
+
+        <div class="faq-item" data-only-for="Captive Portal" style="display: none;">
+          <h3>Which devices work?</h3>
+          <p>Captive Portal runs on a Mac with macOS 14 or later. It sits in the menu bar rather than the Dock.</p>
         </div>
       </section>
 
@@ -156,9 +203,9 @@
         </div>
       </section>
 
-      <section class="section">
-        <h2>Enjoying the app?</h2>
-        <p>An App Store review would be really appreciated. It helps others find the app.</p>
+      <section class="section" id="rate">
+        <h2>Enjoying <span class="app-name">the app</span>?</h2>
+        <p>Ratings help other people find <span class="app-name">the app</span>. If it has been useful, you can <a id="rate-link" href="https://apps.apple.com/developer/id1861691834">rate it on the App Store</a>.</p>
         <p>If something's not working, please email me first so I can try to fix it.</p>
       </section>
     </main>
@@ -167,6 +214,7 @@
       <nav class="footer-links">
         <a href="./">Support</a>
         <a href="../privacy/">Privacy Policy</a>
+        <a href="../apps/">Apps</a>
       </nav>
       <a href="https://benrichardson.dev" class="retro-link">benrichardson.dev</a>
       <p class="copyright">&copy; <script>document.write(new Date().getFullYear())</script> Ben Richardson. All rights reserved.</p>

@@ -24,7 +24,7 @@ A personal website styled as a classic 1984 Macintosh operating system, built wi
 | **File** | About Ben..., Email..., Print..., Close All Windows |
 | **Edit** | Copy Email, Find... |
 | **View** | Read Me, Zoom In / Zoom Out, Refresh, Clean Up, Screensaver, Full Screen |
-| **Sites** | GitHub, LinkedIn, Artemis Tracker |
+| **Sites** | GitHub, LinkedIn, Apps, Tools, Sites |
 | **Apps** | Calculator, Note Pad, Email, Internet, MacPaint, Eliza, Alarm Clock, Scrapbook, Key Caps |
 | **Games** | Lunar Lander, Star Trek, Puzzle, Blackjack, Mastermind, Hamurabi, Oregon Trail, Breakout, Snake, Hangman, Adventure, Minesweeper, Reversi, Number Munchers |
 
@@ -34,11 +34,12 @@ The menu bar also includes a sound toggle, dark mode toggle, and a real-time clo
 
 | Icon | Name | Action |
 |------|------|--------|
-| Floppy disk | Apple OS 2 | Opens main window (personal info and links) |
+| Floppy disk | Apple OS 2 | Opens main window (personal info, links and a list of the apps) |
+| Phone | Apps | Opens [/apps/](https://benrichardson.dev/apps/), the App Store apps' pages |
 | Envelope | Email | Opens email compose window |
 | Globe | Internet | Opens Internet search window |
-| Wrench | Tools | Opens the [hub tools directory](https://hub.benrichardson.dev/?type=tool) in a new tab |
-| Windows | Sites | Opens the [hub sites directory](https://hub.benrichardson.dev/?type=web) in a new tab |
+| Wrench | Tools | Opens the [lab tools directory](https://lab.benrichardson.dev/?type=tool) in a new tab |
+| Windows | Sites | Opens the [lab sites directory](https://lab.benrichardson.dev/?type=web) in a new tab |
 | "in" tile | LinkedIn | Opens LinkedIn profile in a new tab |
 | Octocat | GitHub | Opens GitHub profile in a new tab |
 | Trash can | Trash | Double-click to open the Trash window; drag desktop icons here to delete them |
@@ -206,6 +207,10 @@ benrichardson.dev/
 ├── style.css                   # system.css base styles
 ├── app.css                     # Application styles (windows, games, enhancements)
 ├── legal.css                   # Shared styles for privacy and support pages
+├── robots.txt / sitemap.xml    # Crawling rules and the list of indexable pages
+├── apps/                       # One page per App Store app (/apps/<slug>/), the list at /apps/, apps.css,
+│                               # Apple's badges; each page holds its icon, screenshots and og.png
+├── support/ and privacy/       # Shared support and privacy pages, switched by ?app= (noindex)
 ├── CNAME                       # GitHub Pages custom domain
 ├── LICENSE                     # GNU AGPL v3.0 or later
 ├── favicon.ico / favicon.svg   # Browser favicons
@@ -218,6 +223,7 @@ benrichardson.dev/
 ├── icon/
 │   ├── apple.svg               # Apple logo (menu bar)
 │   ├── Floppy.png              # Floppy disk (desktop)
+│   ├── Apps.png                # Phone with app tiles (desktop, opens /apps/)
 │   ├── Mail.png                # Email (desktop)
 │   ├── Safari.png              # Internet (desktop)
 │   ├── Artemis.svg/.png        # Artemis satellite (lives in the Trash)
