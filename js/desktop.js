@@ -8,6 +8,10 @@ import { showSadMac, addToTrash } from './system.js';
 
 const GRID_SIZE = 80;
 const GRID_PADDING = 10;
+const TAP_GUARD_MS = 500;
+
+// Matches the phone breakpoint in app.css
+const phoneLayout = window.matchMedia('(max-width: 480px)');
 
 function snapToGrid(value) {
     return Math.round((value - GRID_PADDING) / GRID_SIZE) * GRID_SIZE + GRID_PADDING;
@@ -47,6 +51,7 @@ export function initDesktop() {
         let isDragging = false;
         let hasMoved = false;
         let startX, startY, iconStartX, iconStartY;
+        let lastTap = 0;
 
         icon.addEventListener('mousedown', function(e) {
             if (e.button !== 0) return;
@@ -132,6 +137,9 @@ export function initDesktop() {
             iconStartX = rect.left - gridRect.left;
             iconStartY = rect.top - gridRect.top;
 
+            // Phone icons stay in their fixed grid
+            if (phoneLayout.matches) return;
+
             icon.style.left = iconStartX + 'px';
             icon.style.top = iconStartY + 'px';
             icon.style.right = '';
@@ -148,6 +156,8 @@ export function initDesktop() {
             if (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5) {
                 hasMoved = true;
             }
+
+            if (phoneLayout.matches) return;
 
             const gridRect = document.getElementById('desktop-grid').getBoundingClientRect();
             let newX = iconStartX + deltaX;
@@ -166,6 +176,7 @@ export function initDesktop() {
             icon.classList.remove('dragging');
 
             if (hasMoved) {
+                if (phoneLayout.matches) return;
                 if (checkTrashCollision(icon)) return;
 
                 let currentX = parseFloat(icon.style.left);
@@ -173,7 +184,21 @@ export function initDesktop() {
 
                 icon.style.left = snapToGrid(currentX) + 'px';
                 icon.style.top = snapToGrid(currentY) + 'px';
+                return;
             }
+
+            // A single tap opens the icon. Cancelling the emulated mouse events stops
+            // a double tap from opening it twice.
+            e.preventDefault();
+            const now = Date.now();
+            if (now - lastTap < TAP_GUARD_MS) return;
+            lastTap = now;
+            if (icon.ondblclick) icon.ondblclick();
+        });
+
+        icon.addEventListener('touchcancel', function() {
+            isDragging = false;
+            icon.classList.remove('dragging');
         });
     });
 

@@ -227,6 +227,7 @@ benrichardson.dev/
 │   ├── Mail.png                # Email (desktop)
 │   ├── Safari.png              # Internet (desktop)
 │   ├── Artemis.svg/.png        # Artemis satellite (lives in the Trash)
+│   ├── Lab.png                 # Lab flask (desktop)
 │   ├── Tools.png               # Tools wrench (desktop)
 │   ├── Sites.png               # Sites windows (desktop)
 │   ├── LinkedIn.png            # LinkedIn tile (desktop)

@@ -38,6 +38,7 @@ const TRASH_RESIDENTS = [
 const DESKTOP_ICON_POSITIONS = {
     'hd-icon': { right: '10px', top: '10px', left: '', bottom: '' },
     'apps-icon': { right: '10px', top: '90px', left: '', bottom: '' },
+    'lab-icon': { right: '10px', top: '170px', left: '', bottom: '' },
     'email-icon': { left: '10px', top: '10px', right: '', bottom: '' },
     'internet-icon': { left: '10px', top: '90px', right: '', bottom: '' },
     'tools-icon': { left: '10px', top: '170px', right: '', bottom: '' },

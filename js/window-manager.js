@@ -7,6 +7,13 @@ let maxZIndex = 10;
 
 const windowConfigs = {};
 
+// Matches the phone breakpoint in app.css
+const phoneLayout = window.matchMedia('(max-width: 480px)');
+
+function isPhone() {
+    return phoneLayout.matches;
+}
+
 export function bringToFront(windowEl) {
     maxZIndex++;
     windowEl.style.zIndex = maxZIndex;
@@ -15,8 +22,19 @@ export function bringToFront(windowEl) {
 export function centerWindow(windowEl) {
     const rect = windowEl.getBoundingClientRect();
     windowEl.style.margin = '0';
-    windowEl.style.left = ((window.innerWidth - rect.width) / 2) + 'px';
-    windowEl.style.top = (60 + (window.innerHeight - 60 - rect.height) / 3) + 'px';
+    // clientWidth, not innerWidth: phones widen innerWidth while anything overflows
+    // Windows wider than the screen start at the left edge so the close box stays in reach
+    windowEl.style.left = Math.max(0, (document.documentElement.clientWidth - rect.width) / 2) + 'px';
+    const centredTop = 60 + (window.innerHeight - 60 - rect.height) / 3;
+    if (isPhone()) {
+        // The home window sits under the menu bar, leaving room for the icons.
+        // Everything else is centred but never tucked behind the menu bar.
+        const menuBar = document.querySelector('ul[role="menu-bar"]');
+        const minTop = menuBar.getBoundingClientRect().bottom + 12;
+        windowEl.style.top = (windowEl.id === 'main-window' ? minTop : Math.max(minTop, centredTop)) + 'px';
+        return;
+    }
+    windowEl.style.top = centredTop + 'px';
 }
 
 export function checkMemory() {
@@ -69,8 +87,12 @@ export function toggleWindow(windowId) {
     if (win.style.display === 'none') {
         if (!checkMemory()) return;
         win.style.display = 'block';
-        win.style.left = (config.x || 100) + 'px';
-        win.style.top = (config.y || 80) + 'px';
+        if (isPhone()) {
+            centerWindow(win);
+        } else {
+            win.style.left = (config.x || 100) + 'px';
+            win.style.top = (config.y || 80) + 'px';
+        }
         bringToFront(win);
         if (config.onOpen) config.onOpen(win);
     } else {
@@ -99,6 +121,7 @@ export function cleanUp() {
     const iconPositions = {
         'hd-icon': { right: '10px', top: '10px', left: '', bottom: '' },
         'apps-icon': { right: '10px', top: '90px', left: '', bottom: '' },
+        'lab-icon': { right: '10px', top: '170px', left: '', bottom: '' },
         'email-icon': { left: '10px', top: '10px', right: '', bottom: '' },
         'internet-icon': { left: '10px', top: '90px', right: '', bottom: '' },
         'tools-icon': { left: '10px', top: '170px', right: '', bottom: '' },
