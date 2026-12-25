@@ -13,6 +13,101 @@ const TAP_GUARD_MS = 500;
 // Matches the phone breakpoint in app.css
 const phoneLayout = window.matchMedia('(max-width: 480px)');
 
+// On phones app.css lays the icons out in rows of four at the bottom of the screen.
+// A dragged icon keeps its slot there and is shifted to another cell with `translate`.
+// Row 0 is the top row of that layout, so cells further up have negative rows.
+const PHONE_COLUMNS = 4;
+const PHONE_ROWS = 3;
+const phoneCells = new Map();
+
+function phoneHome(icon) {
+    const index = Array.from(icon.parentElement.children).indexOf(icon);
+    return { col: index % PHONE_COLUMNS, row: Math.floor(index / PHONE_COLUMNS) };
+}
+
+function phoneCell(icon) {
+    return phoneCells.get(icon) || phoneHome(icon);
+}
+
+function phoneMetrics() {
+    const grid = document.getElementById('desktop-grid');
+    const style = getComputedStyle(grid);
+    const rect = grid.getBoundingClientRect();
+    const colWidth = parseFloat(style.gridTemplateColumns);
+    const iconHeight = parseFloat(style.gridTemplateRows);
+    const rowHeight = iconHeight + parseFloat(style.rowGap);
+    const menuBottom = document.querySelector('ul[role="menu-bar"]').getBoundingClientRect().bottom;
+    return {
+        left: rect.left + parseFloat(style.paddingLeft),
+        top: rect.top,
+        colWidth: colWidth,
+        rowHeight: rowHeight,
+        iconHeight: iconHeight,
+        menuBottom: menuBottom,
+        minRow: Math.min(0, -Math.floor((rect.top - menuBottom) / rowHeight))
+    };
+}
+
+function phoneOffset(icon) {
+    const home = phoneHome(icon);
+    const cell = phoneCell(icon);
+    const m = phoneMetrics();
+    return {
+        x: (cell.col - home.col) * m.colWidth,
+        y: (Math.max(cell.row, m.minRow) - home.row) * m.rowHeight
+    };
+}
+
+function placePhoneIcon(icon) {
+    const offset = phoneOffset(icon);
+    icon.style.translate = offset.x || offset.y ? offset.x + 'px ' + offset.y + 'px' : '';
+}
+
+// Settle a dropped icon in the nearest cell that is free and not behind a window
+function dropPhoneIcon(icon) {
+    const m = phoneMetrics();
+    const rect = icon.getBoundingClientRect();
+    const dropX = rect.left + rect.width / 2;
+    const dropY = rect.top + rect.height / 2;
+
+    // Trashed icons count too, so their place is still there when they are restored
+    const taken = new Set();
+    document.querySelectorAll('.desktop-icon').forEach(function(other) {
+        if (other === icon) return;
+        const cell = phoneCell(other);
+        taken.add(cell.col + ',' + cell.row);
+    });
+
+    let best = null;
+    let bestDistance = Infinity;
+    for (let row = m.minRow; row < PHONE_ROWS; row++) {
+        for (let col = 0; col < PHONE_COLUMNS; col++) {
+            if (taken.has(col + ',' + row)) continue;
+            const x = m.left + (col + 0.5) * m.colWidth;
+            const y = m.top + row * m.rowHeight + m.iconHeight / 2;
+            const distance = Math.hypot(x - dropX, y - dropY);
+            if (distance >= bestDistance) continue;
+            const above = document.elementFromPoint(x, y);
+            if (above && above.closest('.window')) continue;
+            best = { col: col, row: row };
+            bestDistance = distance;
+        }
+    }
+
+    if (best) phoneCells.set(icon, best);
+    placePhoneIcon(icon);
+}
+
+function layoutPhoneIcons() {
+    document.querySelectorAll('.desktop-icon').forEach(function(icon) {
+        if (phoneLayout.matches) {
+            placePhoneIcon(icon);
+        } else {
+            icon.style.translate = '';
+        }
+    });
+}
+
 function snapToGrid(value) {
     return Math.round((value - GRID_PADDING) / GRID_SIZE) * GRID_SIZE + GRID_PADDING;
 }
@@ -23,12 +118,20 @@ function checkTrashCollision(icon) {
     const iconRect = icon.getBoundingClientRect();
     const trashRect = document.getElementById('trash-icon').getBoundingClientRect();
 
-    const overlap = !(iconRect.right < trashRect.left ||
+    let overlap = !(iconRect.right < trashRect.left ||
                      iconRect.left > trashRect.right ||
                      iconRect.bottom < trashRect.top ||
                      iconRect.top > trashRect.bottom);
 
+    // Phone icons sit almost edge to edge, so there the icon has to be mostly over the Trash
+    if (phoneLayout.matches) {
+        overlap = Math.abs(iconRect.left - trashRect.left) < trashRect.width / 2 &&
+                  Math.abs(iconRect.top - trashRect.top) < trashRect.height / 2;
+    }
+
     if (overlap) {
+        phoneCells.delete(icon);
+        icon.style.translate = '';
         if (icon.id === 'hd-icon') {
             icon.style.display = 'none';
             addToTrash(icon.id);
@@ -52,6 +155,7 @@ export function initDesktop() {
         let hasMoved = false;
         let startX, startY, iconStartX, iconStartY;
         let lastTap = 0;
+        let phoneStart, phoneBounds;
 
         icon.addEventListener('mousedown', function(e) {
             if (e.button !== 0) return;
@@ -127,6 +231,7 @@ export function initDesktop() {
             const touch = e.touches[0];
             isDragging = true;
             hasMoved = false;
+            icon.style.transition = ''; // it may still be easing back from the Trash
             icon.classList.add('dragging');
 
             const rect = icon.getBoundingClientRect();
@@ -137,8 +242,17 @@ export function initDesktop() {
             iconStartX = rect.left - gridRect.left;
             iconStartY = rect.top - gridRect.top;
 
-            // Phone icons stay in their fixed grid
-            if (phoneLayout.matches) return;
+            if (phoneLayout.matches) {
+                const m = phoneMetrics();
+                phoneStart = phoneOffset(icon);
+                phoneBounds = {
+                    minX: -rect.left,
+                    maxX: document.documentElement.clientWidth - rect.right,
+                    minY: m.menuBottom - rect.top,
+                    maxY: gridRect.bottom - rect.bottom
+                };
+                return;
+            }
 
             icon.style.left = iconStartX + 'px';
             icon.style.top = iconStartY + 'px';
@@ -157,7 +271,13 @@ export function initDesktop() {
                 hasMoved = true;
             }
 
-            if (phoneLayout.matches) return;
+            if (phoneLayout.matches) {
+                if (!hasMoved) return;
+                const x = Math.max(phoneBounds.minX, Math.min(deltaX, phoneBounds.maxX));
+                const y = Math.max(phoneBounds.minY, Math.min(deltaY, phoneBounds.maxY));
+                icon.style.translate = (phoneStart.x + x) + 'px ' + (phoneStart.y + y) + 'px';
+                return;
+            }
 
             const gridRect = document.getElementById('desktop-grid').getBoundingClientRect();
             let newX = iconStartX + deltaX;
@@ -176,8 +296,11 @@ export function initDesktop() {
             icon.classList.remove('dragging');
 
             if (hasMoved) {
-                if (phoneLayout.matches) return;
                 if (checkTrashCollision(icon)) return;
+                if (phoneLayout.matches) {
+                    dropPhoneIcon(icon);
+                    return;
+                }
 
                 let currentX = parseFloat(icon.style.left);
                 let currentY = parseFloat(icon.style.top);
@@ -199,8 +322,11 @@ export function initDesktop() {
         icon.addEventListener('touchcancel', function() {
             isDragging = false;
             icon.classList.remove('dragging');
+            if (phoneLayout.matches) placePhoneIcon(icon);
         });
     });
+
+    window.addEventListener('resize', layoutPhoneIcons);
 
     document.addEventListener('click', function(e) {
         if (!e.target.closest('.desktop-icon')) {

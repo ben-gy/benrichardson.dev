@@ -96,7 +96,9 @@ function makeTrashItem(name, imgSrc, onOpen) {
     label.textContent = name;
     item.appendChild(img);
     item.appendChild(label);
-    item.addEventListener('dblclick', onOpen);
+    // One tap on touch screens, the same as the desktop icons
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    item.addEventListener(touch ? 'click' : 'dblclick', onOpen);
     return item;
 }
 
